@@ -60,7 +60,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261223">
 <style>
 /* ───── HERO ───── */
 .hero{
@@ -615,6 +615,12 @@
   .hero-bottom{margin-top:36px;gap:20px}
   .hero-wheel{width:44vw;height:44vw;right:-4vw;bottom:-4vw;}
   .philo-grid{grid-template-columns:1fr 1fr;}
+  /* Stats: equal 3-column grid with hairline dividers — no overflow, no crowding */
+  .philo-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:0.5px solid var(--mist);border-bottom:0.5px solid var(--mist);}
+  .philo-stat{margin:0;padding:20px 0 18px 18px;border-right:none;border-left:0.5px solid var(--mist);}
+  .philo-stat:first-child{border-left:none;padding-left:0;}
+  .ps-n{font-size:clamp(30px,4.2vw,42px);}
+  .ps-l{margin-top:10px;line-height:1.6;letter-spacing:0.18em;}
   .principles-grid{grid-template-columns:repeat(2,1fr);}
   .exp-preview-grid{grid-template-columns:repeat(2,1fr)}
   .exp-all{margin-top:32px}
@@ -645,10 +651,10 @@
   .philo-left p{font-size:13px;margin-bottom:18px;line-height:1.92}
   .philo-right{border-left:none;padding-left:0;border-top:0.5px solid var(--mist);padding-top:28px;}
   .philo-pull{font-size:clamp(15px,4.5vw,20px);line-height:1.55}
-  .philo-stats{flex-wrap:wrap;gap:0;margin-top:24px}
-  .philo-stat{padding:14px 0;margin-right:0;border-right:none;border-bottom:0.5px solid var(--mist);}
-  .philo-stat:last-child{border-bottom:none;}
-  .ps-n{font-size:28px}
+  .philo-stats{margin-top:28px}
+  .philo-stat{padding:20px 0 18px 14px}
+  .ps-n{font-size:30px}
+  .ps-l{font-size:8px;letter-spacing:0.16em}
   /* ── Principles ── */
   .principles-grid{grid-template-columns:1fr;background:transparent;gap:0;}
   .pr-cell{padding:28px 20px 24px;border-bottom:0.5px solid var(--mist);}
@@ -937,7 +943,7 @@ function acceptDisclaimer(){
           <div class="ps-l">Founded</div>
         </div>
         <div class="philo-stat">
-          <div class="ps-n">10+</div>
+          <div class="ps-n">12+</div>
           <div class="ps-l">Years Expertise</div>
         </div>
         <div class="philo-stat">
@@ -1377,9 +1383,9 @@ function testNav(dir){ testGo(_tCur + dir); }
   });
 })();
 </script>
-<script src="script.js"></script>
+<script src="script.js?v=20261223"></script>
 <script>
-(function(){var water=document.getElementById('pullWater');if(!water)return;var waterSec=water.closest('section'),wTop=0,wH=0,vh=0,range=320,ticking=false;function cm(){wTop=waterSec.offsetTop;wH=waterSec.offsetHeight;vh=window.innerHeight;range=window.innerWidth<=600?120:320;}function dw(){ticking=false;var top=wTop-window.scrollY;if(top>vh*1.5||top+wH<-vh)return;var p=(vh-top)/(wH+vh);p=p<0?0:p>1?1:p;water.style.transform='translateY('+((p-0.5)*range).toFixed(1)+'px)';}cm();dw();window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(dw);}},{passive:true});window.addEventListener('resize',function(){cm();if(!ticking){ticking=true;requestAnimationFrame(dw);}},{passive:true});})();
+(function(){var water=document.getElementById('pullWater');if(!water||window.matchMedia('(max-width:600px)').matches)return;var waterSec=water.closest('section'),wTop=0,wH=0,vh=0,range=320,ticking=false;function cm(){wTop=waterSec.offsetTop;wH=waterSec.offsetHeight;vh=window.innerHeight;range=window.innerWidth<=600?120:320;}function dw(){ticking=false;var top=wTop-window.scrollY;if(top>vh*1.5||top+wH<-vh)return;var p=(vh-top)/(wH+vh);p=p<0?0:p>1?1:p;water.style.transform='translateY('+((p-0.5)*range).toFixed(1)+'px)';}cm();dw();window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(dw);}},{passive:true});window.addEventListener('resize',function(){cm();if(!ticking){ticking=true;requestAnimationFrame(dw);}},{passive:true});})();
 </script>
 <script>
 var _dealsCur = 0;
