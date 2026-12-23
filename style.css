@@ -607,6 +607,9 @@ footer{
    above and below, and the script caps travel at 40% of section height, so a
    bare edge can never show. Inner layer: slow GPU drift. The texture file is
    pre-greyscaled — no live CSS filter on a moving layer. */
+/* Dark base: if the texture ever lags behind a fast scroll, the band shows
+   deep water-tone instead of the light page through the overlay */
+.pull-close{background:#1f2226;}
 .pull-close-water{
   position:absolute;left:0;right:0;top:-50%;bottom:-50%;
   pointer-events:none;will-change:transform;
