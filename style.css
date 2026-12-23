@@ -66,9 +66,7 @@ nav.site-nav{
 }
 nav.site-nav.scrolled,
 nav.site-nav.light{
-  background:rgba(249,248,244,0.96);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  background:var(--ww); /* solid: the 16px backdrop blur was invisible at 96% opacity but re-rendered every scroll frame */
   border-bottom:0.5px solid var(--mist);
 }
 .nav-logo{
@@ -524,9 +522,7 @@ footer{
 /* ─── PAGE TRANSITION ─── */
 #pt{
   position:fixed;inset:0;z-index:9999;
-  background:rgba(10,10,10,0.72);
-  backdrop-filter:blur(22px) saturate(0.1);
-  -webkit-backdrop-filter:blur(22px) saturate(0.1);
+  background:rgba(10,10,10,0.94); /* was 0.72 + 22px backdrop blur — janky on navigation */
   display:none;align-items:center;justify-content:center;
   opacity:0;
   pointer-events:none;
@@ -587,16 +583,15 @@ footer{
 }
 
 /* ─── PAPER GRAIN TEXTURE ─── */
-/* darken: result = min(noise, backdrop) — on light surfaces dark noise pixels
-   show as grain; on dark surfaces noise is almost always lighter than the
-   background so min() = backdrop → grain mathematically vanishes on dark */
 #nl-grain{
   position:fixed;inset:0;z-index:5;
   pointer-events:none;
-  opacity:0.15;
-  mix-blend-mode:darken;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Pre-baked alpha noise: same look as the old darken-blend overlay on light
+     surfaces, but no mix-blend-mode — the browser no longer re-blends the whole
+     viewport on every scroll frame (the main desktop lag source) */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.07 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size:256px 256px;
+  transform:translateZ(0);
 }
 
 /* ─── LIVE CLOCK ─── */
@@ -605,6 +600,30 @@ footer{
   font-style:normal;font-weight:300;
   font-size:10px;color:rgba(255,255,255,0.22);
   letter-spacing:0.08em;text-align:right;
+}
+
+/* ─── WATER PARALLAX (pull-quote closing band, all pages) ─── */
+/* Outer layer: moved by script.js on scroll. It overhangs the section by 50%
+   above and below, and the script caps travel at 40% of section height, so a
+   bare edge can never show. Inner layer: slow GPU drift. The texture file is
+   pre-greyscaled — no live CSS filter on a moving layer. */
+.pull-close-water{
+  position:absolute;left:0;right:0;top:-50%;bottom:-50%;
+  pointer-events:none;will-change:transform;
+  transform:translate3d(0,0,0);backface-visibility:hidden;
+}
+.pull-close-water-inner{
+  position:absolute;inset:-12%;
+  background:#2a2d31 url('Content/Global%20Images/water-texture-gray.jpg') center center/cover no-repeat;
+  will-change:transform;backface-visibility:hidden;
+  animation:waterDrift 52s ease-in-out infinite;
+}
+@keyframes waterDrift{
+  0%  {transform:translate3d(0,0,0)}
+  25% {transform:translate3d(-5%,-3%,0)}
+  50% {transform:translate3d(-8%,-1%,0)}
+  75% {transform:translate3d(-4%,-4%,0)}
+  100%{transform:translate3d(0,0,0)}
 }
 
 /* ─── MOBILE PERFORMANCE ─── */
@@ -616,8 +635,8 @@ footer{
   nav.site-nav.scrolled,nav.site-nav.light{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--ww);}
   /* Water texture: static on phones. The 52s drift + scroll parallax on a
      300%-tall filtered layer was the main source of scroll jank */
-  .pull-close-water{top:0 !important;height:100% !important;will-change:auto !important;transform:none !important;}
-  .pull-close-water-inner{animation:none !important;will-change:auto !important;inset:-6% !important;}
+  .pull-close-water{top:0;bottom:0;will-change:auto;transform:none;}
+  .pull-close-water-inner{animation:none;will-change:auto;inset:-6%;}
   /* Marquee: hint the compositor so the ticker never repaints */
   .marquee-track{will-change:transform;}
   #pt{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(10,10,10,0.96);}
@@ -640,4 +659,5 @@ footer{
   }
   .reveal{opacity:1;transform:none;}
   .footer-ghost-wheel{animation:none;}
+  .pull-close-water{transform:none !important;}
 }

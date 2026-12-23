@@ -139,6 +139,64 @@ function closeMenu(){
 
 })();
 
+// ─── WATER PARALLAX (pull-quote band, all pages) ───
+// Measures the section live every frame (no stale offsets after fonts/images
+// load), eases toward the target so mouse-wheel steps glide instead of snap,
+// caps travel inside the texture's overhang, and sleeps when settled.
+(function(){
+  var items = [];
+  document.querySelectorAll('.pull-close').forEach(function(sec){
+    var w = sec.querySelector('.pull-close-water');
+    if(w) items.push({sec:sec, w:w, cur:0, tgt:0});
+  });
+  if(!items.length) return;
+
+  var small   = window.matchMedia('(max-width:600px)');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var running = false;
+  function off(){ return small.matches || reduced.matches; }
+
+  function measure(){
+    var vh = window.innerHeight;
+    items.forEach(function(it){
+      var r = it.sec.getBoundingClientRect();
+      var p = (vh - r.top) / (vh + r.height);   // 0 = below viewport, 1 = above
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      var amp = Math.min(160, r.height * 0.4);   // overhang is 50%, so 40% is always safe
+      it.tgt = (p - 0.5) * 2 * amp;
+      it.vis = r.bottom > -vh * 0.5 && r.top < vh * 1.5;
+    });
+  }
+  function apply(it){
+    it.w.style.transform = 'translate3d(0,' + it.cur.toFixed(2) + 'px,0)';
+  }
+  function frame(){
+    measure();
+    var moving = false;
+    items.forEach(function(it){
+      var d = it.tgt - it.cur;
+      if(Math.abs(d) > 0.1){ it.cur += d * 0.12; moving = true; }
+      else it.cur = it.tgt;
+      if(it.vis) apply(it);
+    });
+    if(moving) requestAnimationFrame(frame); else running = false;
+  }
+  function kick(){
+    if(off()) return;
+    if(!running){ running = true; requestAnimationFrame(frame); }
+  }
+  function snap(){
+    if(off()){ items.forEach(function(it){ it.cur = 0; it.w.style.transform = ''; }); return; }
+    measure();
+    items.forEach(function(it){ it.cur = it.tgt; apply(it); });  // start in place — no ease-in jump on load
+  }
+
+  snap();
+  window.addEventListener('scroll', kick, {passive:true});
+  window.addEventListener('resize', function(){ snap(); kick(); }, {passive:true});
+  window.addEventListener('load', snap, {once:true});
+})();
+
 // ─── PAPER GRAIN TEXTURE ───
 (function(){
   var g = document.createElement('div');
